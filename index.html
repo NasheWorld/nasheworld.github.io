@@ -1,374 +1,390 @@
 <!DOCTYPE html>
-<html lang="en">
-	<head>
-		<!-- Google tag (gtag.js) -->
-		<script async src="https://www.googletagmanager.com/gtag/js?id=G-0WH2SEP7C8"></script>
-		<script>
-		window.dataLayer = window.dataLayer || [];
-		function gtag(){dataLayer.push(arguments);}
-		gtag('js', new Date());
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="NasheWorld: juega y crea en un sandbox 3D. Descarga el cliente, crea mundos .nash con el Creador y compártelos desde tu servidor.">
+<meta name="theme-color" content="#14171d">
+<title>NasheWorld — Mundos</title>
+<style>
+  :root{
+    --bg:#14171d; --bg2:#1b1f27; --card:#22262f; --card2:#262b35;
+    --txt:#e8ecf3; --muted:#9aa3b2; --accent:#3ddc84; --accent2:#ffb020;
+    --border:#313845; --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--txt);font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+  a{color:inherit;text-decoration:none}
+  /* ------- barra superior ------- */
+  .nav{position:sticky;top:0;z-index:20;background:rgba(20,23,29,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--border)}
+  .nav-inner{max-width:1180px;margin:auto;display:flex;align-items:center;gap:18px;padding:10px 16px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:22px;letter-spacing:.3px}
+  .brand .cube{width:32px;height:32px}
+  .brand b{color:var(--accent)}
+  .nav nav{display:flex;gap:4px;margin-left:8px}
+  .nav nav a{padding:8px 12px;border-radius:8px;color:var(--muted);font-weight:600}
+  .nav nav a:hover,.nav nav a.active{color:var(--txt);background:var(--bg2)}
+  .nav .spacer{flex:1}
+  .btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--border);background:var(--card2);color:var(--txt);
+       padding:9px 16px;border-radius:10px;font-weight:700;cursor:pointer;font-size:15px}
+  .btn:hover{background:#2e3440}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#0b2013}
+  .btn.primary:hover{background:#63eaa0}
+  .btn.amber{background:var(--accent2);border-color:var(--accent2);color:#2a1c00}
+  .btn.small{padding:6px 12px;font-size:13px;border-radius:8px}
+  /* ------- hero ------- */
+  .hero{max-width:1180px;margin:26px auto 6px;padding:0 16px}
+  .hero-box{position:relative;border-radius:20px;overflow:hidden;border:1px solid var(--border);background:#0e1420}
+  .hero-box img.shot{display:block;width:100%;height:340px;object-fit:cover;opacity:.92}
+  .hero-grad{position:absolute;inset:auto 0 0 0;height:70%;background:linear-gradient(transparent,rgba(10,14,20,.92))}
+  .hero-txt{position:absolute;left:28px;right:28px;bottom:24px}
+  .hero-txt h1{margin:0 0 6px;font-size:44px;letter-spacing:1px;text-shadow:0 2px 14px rgba(0,0,0,.7)}
+  .hero-txt p{margin:0 0 16px;color:#cfd6e2;max-width:640px;font-size:17px}
+  .hero-txt .row{display:flex;gap:10px;flex-wrap:wrap}
+  .badge{display:inline-block;padding:3px 9px;border-radius:99px;background:var(--bg2);border:1px solid var(--border);color:var(--muted);font-size:12px;font-weight:700}
+  .badge.api{background:#123324;color:var(--accent);border-color:#1e4d33}
+  .badge.demo{background:#33270f;color:var(--accent2);border-color:#5a4517}
+  /* ------- buscador / filtros ------- */
+  .filters{max-width:1180px;margin:18px auto 0;padding:0 16px}
+  .filters-box{display:flex;gap:10px;flex-wrap:wrap;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:10px}
+  .filters input[type=search],.filters select{
+    background:var(--card);border:1px solid var(--border);color:var(--txt);border-radius:10px;
+    padding:10px 12px;font-size:15px;outline:none}
+  .filters input[type=search]{flex:1;min-width:200px}
+  .filters input:focus,.filters select:focus{border-color:var(--accent)}
+  /* ------- rejilla de mundos ------- */
+  main{max-width:1180px;margin:auto;padding:18px 16px 30px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+  .wcard{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;cursor:pointer;transition:transform .08s,border-color .08s}
+  .wcard:hover{transform:translateY(-2px);border-color:#48536a}
+  .wcard.hl{outline:3px solid var(--accent2)}
+  .thumb{height:132px;display:flex;align-items:center;justify-content:center;font-size:52px;font-weight:900;color:rgba(255,255,255,.85)}
+  .thumb.g1{background:linear-gradient(135deg,#2e7d46,#173d24)}
+  .thumb.g2{background:linear-gradient(135deg,#31568f,#16283f)}
+  .thumb.g3{background:linear-gradient(135deg,#7a5a1d,#3d2c0d)}
+  .thumb.g4{background:linear-gradient(135deg,#6b3d8f,#2c1740)}
+  .wcard .body{padding:12px 14px 14px}
+  .wcard h3{margin:0 0 4px;font-size:18px}
+  .wcard p{margin:0 0 10px;color:var(--muted);font-size:14px;min-height:38px}
+  .meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .empty{color:var(--muted);padding:26px;text-align:center;border:1px dashed var(--border);border-radius:var(--radius)}
+  /* ------- secciones ------- */
+  section.block{max-width:1180px;margin:8px auto;padding:10px 16px 26px}
+  section.block h2{font-size:28px;margin:10px 0 12px}
+  .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+  .panel{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:18px}
+  .panel h3{margin:0 0 8px}
+  .panel p,.panel li{color:var(--muted)}
+  .panel code{background:#0e1116;border:1px solid var(--border);border-radius:6px;padding:1px 6px;color:var(--accent);font-size:13px}
+  kbd{background:#0e1116;border:1px solid var(--border);border-bottom-width:2px;border-radius:6px;padding:0 6px;font-family:inherit;font-size:13px;color:var(--txt)}
+  /* ------- modal ------- */
+  dialog{background:var(--bg2);color:var(--txt);border:1px solid var(--border);border-radius:16px;max-width:520px;width:92%}
+  dialog::backdrop{background:rgba(0,0,0,.65)}
+  dialog h3{margin:0 0 6px;font-size:24px}
+  dialog p{color:var(--muted)}
+  .dlg-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+  /* ------- pie ------- */
+  footer{border-top:1px solid var(--border);background:var(--bg2)}
+  .foot{max-width:1180px;margin:auto;padding:26px 16px;display:flex;gap:24px;flex-wrap:wrap;color:var(--muted)}
+  .foot a:hover{color:var(--txt)}
+  @media (max-width:760px){ .hero-txt h1{font-size:32px} .hero-box img.shot{height:250px} .nav nav{display:none} }
+</style>
+</head>
+<body>
 
-		gtag('config', 'G-0WH2SEP7C8');
-		</script>
-		<meta charset="UTF-8">
-		<meta name="viewport" content="width=device-width, initial-scale=1.0">
-		<meta name="description" content="Polytoria - Build, play, and connect in a virtual world. Join over 862,000 players today!">
-		<meta name="theme-color" content="#252525">
-		<meta name="msapplication-TileColor" content="#da532c">
-		<meta name="msapplication-config" content="https://cdn.polytoria.com/static/browserconfig-CPQDR5Kq.xml">
+<header class="nav">
+  <div class="nav-inner">
+    <a class="brand" href="#">
+      <svg class="cube" viewBox="0 0 48 48" aria-hidden="true">
+        <path d="M24 4 42 14v20L24 44 6 34V14Z" fill="#22262f" stroke="#3ddc84" stroke-width="3"/>
+        <path d="M6 14l18 10 18-10M24 24v20" fill="none" stroke="#3ddc84" stroke-width="3"/>
+      </svg>
+      Nashe<b>World</b>
+    </a>
+    <nav>
+      <a href="#mundos" class="active">Mundos</a>
+      <a href="#crear">Crear</a>
+      <a href="#servidor">Tu servidor</a>
+      <a href="#descargar">Descargar</a>
+    </nav>
+    <div class="spacer"></div>
+    <a class="btn" href="#crear">Creador</a>
+    <a class="btn primary" href="#descargar">Jugar gratis</a>
+  </div>
+</header>
 
-		<title>Polytoria - Build, Play, Connect</title>
-
-		<link rel="stylesheet" href="https://cdn.polytoria.com/static/app-D6q3t9-K.css">
-		<link rel="stylesheet" href="https://kit-pro.fontawesome.com/releases/v7.2.0/css/pro.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
-		<link rel="apple-touch-icon" sizes="180x180" href="https://cdn.polytoria.com/static/apple-touch-icon-DXFTV0gM.png">
-		<link rel="icon" type="image/png" sizes="32x32" href="https://cdn.polytoria.com/static/favicon-32x32-h8Ty6cGZ.png">
-		<link rel="icon" type="image/png" sizes="16x16" href="https://cdn.polytoria.com/static/favicon-16x16-DUY-l_6n.png">
-		<link rel="manifest" href="https://cdn.polytoria.com/static/site-DvG5xvhO.webmanifest">
-		<link rel="mask-icon" href="https://cdn.polytoria.com/static/safari-pinned-tab-DWE9-QyI.svg" color="#5bbad5">
-		<link rel="shortcut icon" href="https://cdn.polytoria.com/static/favicon-CcgCPYdv.ico">
-
-		<style>
-			.navbar-landing {
-				padding: 15px 0;
-				transition: all 0.3s ease;
-			}
-
-			.navbar-landing.scrolled {
-				background-color: rgba(38, 38, 38, 0.95);
-				box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
-				padding: 10px 0;
-			}
-		</style>
-	</head>
-
-	<body style="overflow-x: hidden">
-		<nav class="navbar navbar-expand-lg navbar-light fixed-top navbar-landing" id="mainNav">
-			<div class="container">
-				<a class="navbar-brand" href="/"><img class="img-light-invert" src="https://cdn.polytoria.com/static/logo-new-dark-DkM6BZKO.webp" height="30" alt="Polytoria"></a>
-
-				<button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar-supported-content" aria-controls="navbar-supported-content" aria-expanded="false" aria-label="Toggle navigation">
-					<span class="navbar-toggler-icon"></span>
-				</button>
-
-				<div class="collapse navbar-collapse" id="navbar-supported-content">
-					<ul class="navbar-nav me-auto mb-2 mb-lg-0">
-						<li class="nav-item">
-							<a class="nav-link px-3" href="/places">Play</a>
-						</li>
-						<li class="nav-item">
-							<a class="nav-link px-3" href="/forum">Forum</a>
-						</li>
-						<li class="nav-item">
-							<a class="nav-link px-3" href="/store">Store</a>
-						</li>
-					</ul>
-
-					<div class="d-flex">
-						<ul class="navbar-nav me-auto mb-2 mb-lg-0">
-							<li class="nav-item">
-								<a class="nav-link px-3" href="/login">
-									<span>
-										<i class="fad fa-sign-in-alt me-1"></i>
-										Login
-									</span>
-								</a>
-							</li>
-							<li class="nav-item d-none d-lg-block">
-								<a class="btn btn-success btn-sm mt-1" href="/register">
-									<i class="fad fa-user-plus me-1"></i>
-									Register
-								</a>
-							</li>
-						</ul>
-					</div>
-				</div>
-			</div>
-		</nav>
-
-		<div class="row justify-content-center" style="
-		padding-bottom: 150px;
-		min-height: 4vh;
-		background-size: cover;
-		background-position: center;
-	background-image: linear-gradient(#0000006b, #14223ed1), url('https://cdn.polytoria.com/static/landing-bg-C6zgJZVk.webp');">
-			<div class="col-lg-10">
-				<div class="container p-0">
-					<div class="row">
-						<div style="height:150px" class="d-none d-md-block"></div>
-						<div style="height:45px" class="d-block d-md-none"></div>
-						<div class="col d-none d-md-block">
-							<h2>Join a community of over 862,000 players and creators!</h2>
-							<p class="lead" style="max-width: 80%">
-								Build and explore unique worlds, customize your character, socialize with others, and design your own creations. On Polytoria, the only limit is your imagination. Jump in and join the adventure today!
-							</p>
-
-							<div class="mt-4">
-								<a href="/places" class="btn btn-outline-success btn-lg me-2">
-									Browse Worlds
-								</a>
-								<a href="#!" id="learnbtn" class="btn btn-outline-primary btn-lg">
-									Learn more
-								</a>
-								<script type="module">
-									document.getElementById('learnbtn').addEventListener('click', () => {
-										document.documentElement.scrollTop = document.getElementById('placeinfo').offsetTop;
-									});
-								</script>
-							</div>
-						</div>
-						<div class="col-12 col-lg-5 col-xl-4 p-0">
-							<div class="card mcard landing-card auth-form-container" style="min-width:420px">
-								<div class="card-body text-center p-4">
-									<h5 class="mb-lg-4 mb-3">
-										Create a FREE account to join the fun!
-									</h5>
-									<p class="d-md-none text-muted mt-3 mb-3">
-										Join a community of <b>over 862,000 players and creators</b> today! Build and explore unique worlds, customize your character, socialize with others, and design your own creations. On Polytoria, the only limit is your imagination. Jump in and join the adventure today!
-									</p>
-									<form id="register-form" method="post" action="/register">
-										<input type='hidden' name='_csrf' value='If6e5qba-lelPURMsa22mbbrWR5k7yiQcN0c'>
-										<div class="input-group has-validation mb-3">
-											<span class="input-group-text pe-1" id="username-addon">
-												<i class="fas fa-user text-muted" id="username-icon"></i>
-												<span class="spinner-border text-muted d-none" style="width:18px;height:18px" id="username-spinner"></span>
-											</span>
-											<input type="text" class="form-control" name="username" id='username-input' placeholder="Username" autocomplete="off" aria-label="Username" aria-describedby="username-addon" required autofocus>
-											<span class="invalid-feedback text-start d-none" role="alert" id="username-error"></span>
-										</div>
-										<div class="d-grid mt-3">
-											<button type="submit" class="btn btn-lg btn-success btn-block" id='register-btn' disabled><i class="fas fa-play"></i> Play</button>
-											<a href="/login" class="d-md-none mt-2 btn btn-primary btn-block"><i class="fas fa-user"></i> Log in</a>
-											<small class="d-block mt-3">Already have an account? <a href="/login">Login</a></small>
-											<hr>
-
-<div class="d-grid gap-2">
-	<a href="/auth/age-gate/google?register=true" class="btn btn-sm btn-outline-dark text-white" style="background-color: #4285F4; border-color: #4285F4;">
-		<i class="fab fa-google me-2"></i> Login with Google
-	</a>
-	<a href="/auth/age-gate/discord?register=true" class="btn btn-sm btn-outline-dark text-white" style="background-color: #5865F2; border-color: #5865F2;">
-		<i class="fab fa-discord me-2"></i> Login with Discord
-	</a>
+<div class="hero">
+  <div class="hero-box">
+    <img class="shot" src="../preview.png" alt="NasheWorld: personaje sobre la baseplate" onerror="this.style.display='none'">
+    <div class="hero-grad"></div>
+    <div class="hero-txt">
+      <h1>NASHEWORLD</h1>
+      <p>Juega y crea en un sandbox 3D: explora mundos `.nash`, construye con el Creador
+         y compártelos desde tu servidor. Sin el límite de la imaginación… bueno, con el de tu PC.</p>
+      <div class="row">
+        <a class="btn primary" href="#descargar">Descargar para Windows</a>
+        <a class="btn" href="#mundos">Explorar mundos</a>
+        <span id="api-badge" class="badge demo">Datos de ejemplo</span>
+      </div>
+    </div>
+  </div>
 </div>
-										</div>
-									</form>
-									<script type="module">
-										if (localStorage.getItem('registerform') !== null) {
-											localStorage.removeItem('registerform');
-										}
 
-										const form = document.forms['register-form'];
+<div class="filters" id="mundos">
+  <div class="filters-box">
+    <input type="search" id="q" placeholder="Buscar mundos..." aria-label="Buscar mundos">
+    <select id="genre" aria-label="Género">
+      <option value="all" selected>Todos los géneros</option>
+      <option value="sandbox">Sandbox</option>
+      <option value="showcase">Showcase</option>
+      <option value="aventura">Aventura</option>
+      <option value="parkour">Parkour</option>
+      <option value="hangout">Hangout</option>
+    </select>
+    <select id="sort" aria-label="Ordenar">
+      <option value="az" selected>Nombre A–Z</option>
+      <option value="za">Nombre Z–A</option>
+    </select>
+  </div>
+</div>
 
-										form.addEventListener('submit', (e) => {
-											e.preventDefault();
-											localStorage.setItem('registerform', JSON.stringify(Object.fromEntries(new FormData(form))));
-											document.location.href = form.action;
-										});
-									</script>
-								</div>
-							</div>
+<main>
+  <div id="grid" class="grid"></div>
+  <div id="empty" class="empty" hidden>No hay mundos que coincidan con la búsqueda.</div>
+</main>
 
-						</div>
-					</div>
-				</div>
-			</div>
-		</div>
+<section class="block" id="crear">
+  <h2>Crea tus mundos</h2>
+  <div class="cols">
+    <div class="panel">
+      <h3>Modo Creador en el juego</h3>
+      <p>Pulsa <kbd>C</kbd> y construye: click para seleccionar (con gizmo de ejes),
+         <kbd>Q</kbd> colocar, <kbd>Supr</kbd> borrar, flechas y <kbd>RePág</kbd>/<kbd>AvPág</kbd>
+         para mover, <kbd>1</kbd>/<kbd>2</kbd>/<kbd>3</kbd> + <kbd>-</kbd>/<kbd>+</kbd> para redimensionar,
+         <kbd>G</kbd> duplicar, <kbd>B</kbd> anclar, <kbd>Ctrl+Z</kbd>/<kbd>Ctrl+Y</kbd> deshacer/rehacer.</p>
+    </div>
+    <div class="panel">
+      <h3>Guardar y publicar</h3>
+      <p><kbd>F5</kbd> guarda rápido en <code>worlds\saved.nash</code>, <kbd>Ctrl+S</kbd> guarda como
+         y <kbd>F9</kbd> abre un `.nash`. Con <kbd>F6</kbd> subes el mundo actual a tu servidor
+         y con <kbd>F7</kbd> descargas el mundo configurado en <code>web.ini</code>.</p>
+    </div>
+    <div class="panel">
+      <h3>Formas y materiales</h3>
+      <p>16 formas (Brick, Sphere, Wedge, Truss, Torus…) y 21 materiales (Grass, Brick,
+         Neon, Wood…) con <kbd>X</kbd>/<kbd>Z</kbd>/<kbd>T</kbd>. Sonido sintetizado incluido:
+         pon tus WAV en <code>sounds\</code> si quieres los tuyos.</p>
+    </div>
+  </div>
+</section>
 
-		<div class="container px-5 mt-3" id="placeinfo">
-			<div class="row" style="padding: 25px 0;">
-				<div class="col-lg-7 d-flex align-content-center flex-wrap">
-					<div class="d-block">
-						<h2><span class="text-success">Play</span> unique worlds made by the community.</h2>
+<section class="block" id="servidor">
+  <h2>Conecta tu servidor</h2>
+  <div class="cols">
+    <div class="panel">
+      <h3>La API que usa esta web</h3>
+      <p><code>GET /api/ping</code> · <code>GET /api/worlds</code> ·
+         <code>GET /api/worlds/&lt;nombre&gt;.nash</code> ·
+         <code>POST /api/worlds/&lt;nombre&gt;.nash</code> (cabecera
+         <code>X-NasheWorld-Token</code> si configuras token).</p>
+      <p>Si la API no responde, esta página muestra los mundos de ejemplo
+         (baseplate y test) para que puedas ver el diseño.</p>
+    </div>
+    <div class="panel">
+      <h3>Servidor de ejemplo</h3>
+      <p>Copia tus `.nash` a <code>server_worlds\</code> y ejecuta
+         <code>python server_ejemplo.py</code>. Sirve esta misma web en
+         <code>http://127.0.0.1:8080/</code> y la API de mundos.
+         En el juego, apunta <code>web.ini</code> a esa dirección.</p>
+    </div>
+    <div class="panel">
+      <h3>Desde el juego</h3>
+      <p><kbd>F8</kbd> prueba la conexión y lista tus mundos ·
+         <kbd>F7</kbd> descarga y carga un mundo ·
+         <kbd>F6</kbd> sube el mundo actual · <kbd>F4</kbd> lista los mundos
+         públicos de polytoria.com · <kbd>F10</kbd>/<kbd>F11</kbd> abren esta web / el mundo elegido.</p>
+    </div>
+  </div>
+</section>
 
-						<p class="lead text-muted">
-							Play online worlds made by thousands of players like you. With so many worlds to choose from,
-							you're sure to find something you'll love.
-						</p>
-					</div>
-				</div>
+<section class="block" id="descargar">
+  <h2>Descargar NasheWorld</h2>
+  <div class="panel">
+    <h3>Cliente para Windows (VS2022 / C++)</h3>
+    <p>Compila el proyecto <code>NasheWorld.sln</code> en Visual Studio 2022
+       (Release|x64) y copia <code>NasheWorld.exe</code> junto a la carpeta
+       <code>worlds\</code> con los `.nash`. Si sirves esta web desde tu
+       servidor, deja el exe en <code>descargas/NasheWorld.exe</code> y enlázalo.</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
+      <a class="btn primary" href="../x64/Release/NasheWorld.exe" download>Descargar NasheWorld.exe</a>
+      <a class="btn" href="#mundos">Ver mundos</a>
+    </div>
+  </div>
+</section>
 
-				<div class="col-lg-5">
-					<img src="https://cdn.polytoria.com/static/landing-1-TYrl9vwl.png" class="img-fluid">
-				</div>
-			</div>
+<footer>
+  <div class="foot">
+    <div>
+      <strong style="color:var(--txt)">Nashe<b style="color:var(--accent)">World</b></strong><br>
+      <small>Un sandbox 3D hecho en C++ para VS2022.<br>Proyecto no afiliado a Polytoria.</small>
+    </div>
+    <div>
+      <strong style="color:var(--txt)">Explorar</strong><br>
+      <a href="#mundos">Mundos</a><br><a href="#crear">Creador</a><br><a href="#descargar">Descargar</a>
+    </div>
+    <div>
+      <strong style="color:var(--txt)">Servidor</strong><br>
+      <a href="#servidor">API /api/worlds</a><br><a href="#servidor">web.ini</a><br><a href="#servidor">server_ejemplo.py</a>
+    </div>
+    <div style="margin-left:auto"><small>© 2026 NasheWorld</small></div>
+  </div>
+</footer>
 
-			<div class="row" style="padding: 25px 0;">
-				<div class="col-lg-6">
-					<img src="https://cdn.polytoria.com/static/landing-2-Cso4MuMi.webp" class="img-fluid">
-				</div>
+<dialog id="detail">
+  <h3 id="d-name"></h3>
+  <p id="d-desc"></p>
+  <p><span class="badge" id="d-genre"></span> <span class="badge" id="d-file"></span></p>
+  <form method="dialog" class="dlg-row">
+    <button type="button" class="btn primary" id="d-play">Jugar</button>
+    <a class="btn" id="d-download" href="#" download>Descargar .nash</a>
+    <button class="btn" value="close">Cerrar</button>
+  </form>
+  <p id="play-hint" hidden style="font-size:13px;color:var(--accent2)">
+    Lanzando NasheWorld… Si el navegador pregunta, elige «Abrir NasheWorld».
+    ¿No se abre? Instala el runner una sola vez: abre el juego y pulsa F12
+    (o ejecuta instalar_runner.bat), y vuelve a pulsar Jugar.
+  </p>
+  <p style="font-size:13px">Descarga el `.nash` y ábrelo en NasheWorld con <kbd>F9</kbd>
+     (o déjalo en <code>worlds\</code> junto al exe).</p>
+</dialog>
 
-				<div class="col-lg-6 d-flex align-content-center flex-wrap">
-					<div class="d-block text-right">
-						<h2><span class="text-primary">Create</span> anything you can imagine.</h2>
+<script>
+"use strict";
+const DEMO = [
+  { name:"baseplate", genre:"sandbox", genreLabel:"Sandbox",
+    desc:"La baseplate clásica: una plancha verde enorme y un punto de spawn. Perfecta para empezar a construir.",
+    file:"baseplate.nash" },
+  { name:"test", genre:"showcase", genreLabel:"Showcase",
+    desc:"Mundo de pruebas del original: todas las formas y materiales, trusses, seats, NPCs, luces y textos 3D.",
+    file:"test.nash" }
+];
+const FALLBACK_LINKS = { baseplate:"../NasheWorld/worlds/baseplate.nash", test:"../NasheWorld/worlds/test.nash" };
+const THUMBS = ["g1","g2","g3","g4"];
+let worlds = [];
+let usingApi = false;
+let filterWorld = new URLSearchParams(location.search).get("mundo") || "";
 
-						<p class="lead text-muted">
-							Create your own worlds with our clean, easy to use workshop. The extensive Lua scripting
-							language and the simple APIs give you the power to create any world you want. With Polytoria,
-							the place is yours.
-						</p>
-					</div>
-				</div>
-			</div>
-
-			<div class="row mb-5 mt-5" style="padding: 25px 0;">
-				<div class="col-lg-5">
-					<img src="https://cdn.polytoria.com/static/Globe-Cy8PyS0b.svg" class="img-fluid">
-				</div>
-				<div class="col-lg-7 d-flex align-content-center flex-wrap">
-					<div class="d-block text-end">
-						<h2><span class="text-danger">Connect</span> with other players.</h2>
-						<p class="lead text-muted">
-							The Polytoria community is a great place to meet new friends and learn from experienced
-							developers. Connect with other people on the forums, in chat, or at one of our many events.
-						</p>
-					</div>
-				</div>
-				<div class="col-lg"></div>
-			</div>
-		</div>
-
-		<div class="text-center d-flex align-content-center justify-content-center flex-wrap" style="background-image: url('https://cdn.polytoria.com/static/landing-footer-COnHywzc.svg'); background-size: cover; background-position: center; height: 350px;">
-			<div class="mt-4">
-				<h1 class="mb-3">Start your journey today</h1>
-
-				<a href="/register" class="btn btn-success me-2 mb-3">
-					<i class="fad fa-user-plus me-1"></i>
-					Register
-				</a>
-
-				<div class="d-block">
-					<span style="cursive; font-size: 1.2rem">
-						(It's free!)
-					</span>
-				</div>
-			</div>
-		</div>
-
-		<div class="container-fluid">
-			<div class="pt-md-5 pt-4">
-				<div class="container">
-					<div class="row">
-						<div class="col-12 col-lg mb-4">
-							<img class="img-light-invert" src="https://cdn.polytoria.com/static/logo-new-dark-DkM6BZKO.webp" alt="Polytoria" width="150" class="mb-2"><br>
-							<small class="text-muted">© 2019-2026</small>
-						</div>
-						<div class="col-6 col-lg">
-							<h6>Polytoria</h6>
-							<ul class="list-unstyled small">
-								<li><a class="text-muted text-decoration-none" href="/places">Places</a></li>
-								<li><a class="text-muted text-decoration-none" href="/store">Store</a></li>
-								<li><a class="text-muted text-decoration-none" href="/forum">Forum</a></li>
-								<li><a class=" text-muted text-decoration-none" href="/users">People</a></li>
-							</ul>
-						</div>
-						<div class="col-6 col-lg">
-							<h6>About</h6>
-							<ul class="list-unstyled small">
-								<li><a class="text-muted text-decoration-none" href="https://blog.polytoria.com/" target="_blank">Blog</a></li>
-								<li><a class="text-muted text-decoration-none" href="mailto:help@polytoria.com" target="_blank">Support</a></li>
-								<li><a class="text-muted text-decoration-none" href="/legal/privacy">Privacy Policy</a></li>
-								<li><a class="text-muted text-decoration-none" href="/legal/terms">Terms of Service</a></li>
-							</ul>
-						</div>
-						<div class="col-6 col-lg">
-							<h6>Social</h6>
-							<ul class="list-unstyled small">
-								<li><a class="text-muted text-decoration-none" href="https://discord.gg/8aue93NZBA" target="_blank"><i class="fa-brands fa-discord me-1"></i>Discord</a></li>
-								<li><a class="text-muted text-decoration-none" href="https://twitter.com/PolytoriaGame" target="_blank"><i class="fa-brands fa-twitter me-1"></i>Twitter</a></li>
-								<li><a class="text-muted text-decoration-none" href="https://www.youtube.com/c/polytoria" target="_blank"><i class="fa-brands fa-youtube me-1"></i>YouTube</a></li>
-							</ul>
-						</div>
-					</div>
-				</div>
-			</div>
-		</div>
-<link rel="modulepreload" href="https://cdn.polytoria.com/static/app-DPqcheCM.js"/>
-<link rel="modulepreload" href="https://cdn.polytoria.com/static/index-C0Zqfgkc.js"/>
-<script type="module" src="https://cdn.polytoria.com/static/app-DPqcheCM.js"></script>
-
-		<script type="module">
-			window.addEventListener('load', () => {
-				window.addEventListener('scroll', function () {
-					const navbar = document.getElementById('mainNav');
-					if (window.scrollY > 50) {
-						navbar.classList.add('scrolled');
-					} else {
-						navbar.classList.remove('scrolled');
-					}
-				});
-
-				document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach((tooltip) => new bootstrap.Tooltip(tooltip));
-
-				const setUsernameError = (err) => {
-					$('#username-error').text(err);
-					$('#username-error').removeClass('d-none');
-					$('#username-input').addClass('is-invalid');
-				};
-
-				$('#username-input').on('keyup', async function () {
-					$('#username-icon').addClass('d-none');
-					$('#username-spinner').removeClass('d-none');
-					$('#username-error').addClass('d-none');
-					$('#username-input').removeClass('is-invalid');
-					$('#username-input').removeClass('is-valid');
-					$('#register-btn').attr('disabled', true);
-
-					const username = $(this).val().trim();
-
-					if (username.length > 0) {
-						if (username.length < 3) {
-							setUsernameError('Username must be at least 3 characters long.');
-						} else if (username.length > 20) {
-							setUsernameError('Username must be less than 20 characters long.');
-						} else if (!/^[a-zA-Z0-9]+$/.test(username)) {
-							setUsernameError('Username can only contain letters and numbers.');
-						} else {
-							try {
-								const { data } = await axios.get('/api/auth/check-username', {
-									params: { username }
-								});
-
-								if (!data.success) {
-									throw new Error(data.message);
-								}
-
-								$('#register-btn').attr('disabled', false);
-								$('#username-input').addClass('is-valid');
-							} catch (e) {
-								let msg;
-
-								if (e.response && e.response.data && e.response.data.errors) {
-									msg = e.response.data.errors[0].message;
-								} else if (e.response && e.response.data && e.response.data.message) {
-									msg = e.response.data.message;
-								} else {
-									msg = e.message;
-								}
-
-								if ($('#username-input').val().trim() === username) {
-									setUsernameError(msg);
-								}
-							}
-						}
-					}
-
-					$('#username-icon').removeClass('d-none');
-					$('#username-spinner').addClass('d-none');
-				});
-
-				const form = document.forms['register-form'];
-				if (form) {
-					form.addEventListener('submit', (e) => {
-						e.preventDefault();
-						localStorage.setItem('registerform', JSON.stringify(Object.fromEntries(new FormData(form))));
-						document.location.href = form.action;
-					});
-				}
-
-				if (localStorage.getItem('registerform') !== null) {
-					localStorage.removeItem('registerform');
-				}
-			});
-		</script>
-	</body>
+function esc(s){ return String(s).replace(/[&<>"']/g, c => ({'"':"&quot;","&":"&amp;","'":"&#39;","<":"&lt;",">":"&gt;"}[c])); }
+function downloadUrl(w){
+  if (usingApi) return "/api/worlds/" + encodeURIComponent(w.file);
+  return FALLBACK_LINKS[w.name] || ("../NasheWorld/worlds/" + encodeURIComponent(w.file));
+}
+function render(){
+  const q = document.getElementById("q").value.trim().toLowerCase();
+  const genre = document.getElementById("genre").value;
+  const sort = document.getElementById("sort").value;
+  let list = worlds.filter(w =>
+    (genre === "all" || w.genre === genre) &&
+    (!q || w.name.toLowerCase().includes(q) || w.desc.toLowerCase().includes(q)));
+  list.sort((a,b) => sort === "za" ? b.name.localeCompare(a.name) : a.name.localeCompare(b.name));
+  const grid = document.getElementById("grid");
+  grid.innerHTML = list.map((w,i) => `
+    <article class="wcard ${filterWorld && w.name.toLowerCase()===filterWorld.toLowerCase() ? "hl":""}" data-name="${esc(w.name)}" tabindex="0">
+      <div class="thumb ${THUMBS[i % THUMBS.length]}">${esc(w.name.slice(0,1).toUpperCase())}</div>
+      <div class="body">
+        <h3>${esc(w.name)}</h3>
+        <p>${esc(w.desc)}</p>
+        <div class="meta"><span class="badge">${esc(w.genreLabel)}</span><span class="badge">${esc(w.file)}</span>
+        <span style="flex:1"></span><button type="button" class="btn primary small play-btn" data-name="${esc(w.name)}">Jugar</button></div>
+      </div>
+    </article>`).join("");
+  document.getElementById("empty").hidden = list.length > 0;
+  grid.querySelectorAll(".wcard").forEach(card => {
+    const open = () => openDetail(card.dataset.name);
+    card.addEventListener("click", open);
+    card.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
+  });
+  grid.querySelectorAll(".play-btn").forEach(btn => {
+    btn.addEventListener("click", e => {
+      e.stopPropagation();
+      const w = worlds.find(x => x.name.toLowerCase() === btn.dataset.name.toLowerCase());
+      if (w) playWorld(w);
+    });
+  });
+  if (filterWorld){
+    const hl = grid.querySelector(".wcard.hl");
+    if (hl) hl.scrollIntoView({behavior:"smooth", block:"center"});
+  }
+}
+function openDetail(name){
+  const w = worlds.find(x => x.name.toLowerCase() === String(name).toLowerCase());
+  if (!w) return;
+  document.getElementById("d-name").textContent = w.name;
+  document.getElementById("d-desc").textContent = w.desc;
+  document.getElementById("d-genre").textContent = w.genreLabel;
+  document.getElementById("d-file").textContent = w.file;
+  document.getElementById("d-download").href = downloadUrl(w);
+  document.getElementById("play-hint").hidden = true;
+  document.getElementById("d-play").onclick = () => playWorld(w);
+  document.getElementById("detail").showModal();
+}
+// Boton Jugar (estilo Roblox): pide un token de un solo uso a /api/join y
+// abre nasheworld://play/<token>; el runner (NasheWorld.exe) lo canjea,
+// descarga el .nash de web.ini (base_url) y entra directo en el mundo.
+// Sin servidor/token, cae a nasheworld://play?name=<mundo>.
+async function playWorld(w){
+  const hint = document.getElementById("play-hint");
+  if (hint) hint.hidden = false;
+  try {
+    const res = await fetch("/api/join", {
+      method:"POST",
+      headers:{ "Content-Type":"application/json" },
+      body: JSON.stringify({ name: w.name })
+    });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const data = await res.json();
+    if (!data.token) throw new Error("sin token");
+    location.href = "nasheworld://play/" + encodeURIComponent(data.token) +
+                    "?name=" + encodeURIComponent(w.name);
+  } catch (e) {
+    location.href = "nasheworld://play?name=" + encodeURIComponent(w.name);
+  }
+}
+async function loadWorlds(){
+  const badge = document.getElementById("api-badge");
+  try {
+    const res = await fetch("/api/worlds", { headers:{ "Accept":"application/json" } });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const data = await res.json();
+    const arr = Array.isArray(data.worlds) ? data.worlds : [];
+    if (!arr.length) throw new Error("sin mundos en el servidor");
+    worlds = arr.map(it => {
+      const name = String(it.name || it.id || "mundo").replace(/\.nash$/i, "");
+      const demo = DEMO.find(d => d.name.toLowerCase() === name.toLowerCase());
+      return {
+        name,
+        genre: demo ? demo.genre : "sandbox",
+        genreLabel: demo ? demo.genreLabel : "Mundo",
+        desc: demo ? demo.desc : "Mundo .nash publicado en este servidor. Descárgalo y ábrelo con F9 en NasheWorld.",
+        file: name + ".nash"
+      };
+    });
+    usingApi = true;
+    badge.textContent = "Servidor conectado";
+    badge.className = "badge api";
+  } catch (e) {
+    worlds = DEMO.slice();
+    usingApi = false;
+    badge.textContent = "Datos de ejemplo (sin servidor)";
+    badge.className = "badge demo";
+  }
+  render();
+}
+document.getElementById("q").addEventListener("input", render);
+document.getElementById("genre").addEventListener("change", render);
+document.getElementById("sort").addEventListener("change", render);
+loadWorlds();
+</script>
+</body>
 </html>
