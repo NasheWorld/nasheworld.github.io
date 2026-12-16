@@ -116,7 +116,7 @@
 
 <div class="hero">
   <div class="hero-box">
-    <img class="shot" src="../preview.png" alt="NasheWorld: personaje sobre la baseplate" onerror="this.style.display='none'">
+    <img class="shot" src="preview.png" alt="NasheWorld: personaje sobre la baseplate" onerror="if(!this.dataset.fbk){this.dataset.fbk=1;this.src='../preview.png'}else{this.style.display='none'}">
     <div class="hero-grad"></div>
     <div class="hero-txt">
       <h1>NASHEWORLD</h1>
@@ -217,7 +217,7 @@
        <code>worlds\</code> con los `.nash`. Si sirves esta web desde tu
        servidor, deja el exe en <code>descargas/NasheWorld.exe</code> y enlázalo.</p>
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
-      <a class="btn primary" href="../x64/Release/NasheWorld.exe" download>Descargar NasheWorld.exe</a>
+      <a class="btn primary" href="./NasheWorld.exe" download>Descargar NasheWorld.exe</a>
       <a class="btn" href="#mundos">Ver mundos</a>
     </div>
   </div>
@@ -267,9 +267,14 @@ const DEMO = [
     file:"baseplate.nash" },
   { name:"test", genre:"showcase", genreLabel:"Showcase",
     desc:"Mundo de pruebas del original: todas las formas y materiales, trusses, seats, NPCs, luces y textos 3D.",
-    file:"test.nash" }
+    file:"test.nash" },
+  { name:"test-obby", genre:"parkour", genreLabel:"Parkour",
+    desc:"Obby de pruebas: salta y trepa por las plataformas hasta el final. El mundo que pediste, ya en el juego.",
+    file:"test-obby.nash" }
 ];
-const FALLBACK_LINKS = { baseplate:"../NasheWorld/worlds/baseplate.nash", test:"../NasheWorld/worlds/test.nash" };
+// Descargas sin API: en GitHub Pages los .nash van en ./worlds/ junto a la
+// pagina; abierto como fichero local estan en ../NasheWorld/worlds/.
+const FALLBACK_BASE = location.protocol === "file:" ? "../NasheWorld/worlds/" : "worlds/";
 const THUMBS = ["g1","g2","g3","g4"];
 let worlds = [];
 let usingApi = false;
@@ -278,7 +283,7 @@ let filterWorld = new URLSearchParams(location.search).get("mundo") || "";
 function esc(s){ return String(s).replace(/[&<>"']/g, c => ({'"':"&quot;","&":"&amp;","'":"&#39;","<":"&lt;",">":"&gt;"}[c])); }
 function downloadUrl(w){
   if (usingApi) return "/api/worlds/" + encodeURIComponent(w.file);
-  return FALLBACK_LINKS[w.name] || ("../NasheWorld/worlds/" + encodeURIComponent(w.file));
+  return FALLBACK_BASE + encodeURIComponent(w.file);
 }
 function render(){
   const q = document.getElementById("q").value.trim().toLowerCase();
